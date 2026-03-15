@@ -1,0 +1,90 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+-- MENU
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.fromOffset(160,120)
+frame.Position = UDim2.new(0,20,0.3,0)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+local title = Instance.new("TextLabel",frame)
+title.Size = UDim2.new(1,0,0,30)
+title.Text = "Auto Tap Timer"
+title.TextScaled = true
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1,1,1)
+
+local selectedTime = 6
+
+local function createButton(sec,y)
+	local b = Instance.new("TextButton",frame)
+	b.Size = UDim2.new(1,-10,0,25)
+	b.Position = UDim2.new(0,5,0,y)
+	b.Text = sec.." SEC"
+	b.TextScaled = true
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.TextColor3 = Color3.new(1,1,1)
+	
+	b.MouseButton1Click:Connect(function()
+		selectedTime = sec
+	end)
+end
+
+createButton(6,35)
+createButton(7,65)
+createButton(8,95)
+
+-- RED DOT
+local dot = Instance.new("Frame")
+dot.Parent = gui
+dot.Size = UDim2.fromOffset(20,20)
+dot.Position = UDim2.new(0.5,-10,0.6,-10)
+dot.BackgroundColor3 = Color3.fromRGB(255,0,0)
+dot.BorderSizePixel = 0
+
+local corner = Instance.new("UICorner",dot)
+corner.CornerRadius = UDim.new(1,0)
+
+-- DRAG SYSTEM
+local dragging = false
+
+dot.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+	end
+end)
+
+dot.InputEnded:Connect(function()
+	dragging = false
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+		dot.Position = UDim2.fromOffset(input.Position.X-10,input.Position.Y-10)
+	end
+end)
+
+-- TIMER TAP
+task.spawn(function()
+	while true do
+		task.wait(selectedTime)
+		
+		local pos = dot.AbsolutePosition
+		
+		print("Tap at:",pos)
+		
+		-- เอฟเฟกต์กด
+		dot.Size = UDim2.fromOffset(28,28)
+		task.wait(0.1)
+		dot.Size = UDim2.fromOffset(20,20)
+	end
+end)
